@@ -1,0 +1,122 @@
+import javax.swing.*;
+import java.awt.*;
+import java.time.LocalDate;
+
+public class CalculPensiePanel extends JPanel {
+    private JTextField tfAniStagiu;
+    private JTextField tfNumarInregistrare;
+    private JButton btnSalarii, btnCalculeaza;
+    private JTextArea taRezultat;
+    private double[][] salariiPeAni;
+
+    public CalculPensiePanel() {
+        setLayout(new BorderLayout());
+
+        JPanel topPanel = new JPanel();
+        topPanel.add(new JLabel("Număr înregistrare:"));
+        tfNumarInregistrare = new JTextField(8);
+        topPanel.add(tfNumarInregistrare);
+
+        topPanel.add(new JLabel("Număr ani stagiu:"));
+        tfAniStagiu = new JTextField(5);
+        topPanel.add(tfAniStagiu);
+
+        btnSalarii = new JButton("Introdu salarii brute");
+        btnCalculeaza = new JButton("Calculează pensie");
+        topPanel.add(btnSalarii);
+        topPanel.add(btnCalculeaza);
+
+        taRezultat = new JTextArea(10, 40);
+        taRezultat.setEditable(false);
+
+        add(topPanel, BorderLayout.NORTH);
+        add(new JScrollPane(taRezultat), BorderLayout.CENTER);
+
+        btnSalarii.addActionListener(e -> {
+            String aniText = tfAniStagiu.getText();
+            if (aniText.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Introduceți numărul de ani!");
+                return;
+            }
+            int ani = Integer.parseInt(aniText);
+            salariiPeAni = new double[ani][12];
+            String[] luni = {"Ian", "Feb", "Mar", "Apr", "Mai", "Iun", "Iul", "Aug", "Sep", "Oct", "Noi", "Dec"};
+
+            for (int an = 0; an < ani; an++) {
+                JPanel panel = new JPanel(new GridLayout(12, 2));
+                JTextField[] fields = new JTextField[12];
+                for (int i = 0; i < 12; i++) {
+                    panel.add(new JLabel(luni[i] + ":"));
+                    fields[i] = new JTextField();
+                    panel.add(fields[i]);
+                }
+                int result = JOptionPane.showConfirmDialog(this, panel, "Salarii brute anul " + (an + 1), JOptionPane.OK_CANCEL_OPTION);
+                if (result == JOptionPane.OK_OPTION) {
+                    try {
+                        for (int i = 0; i < 12; i++) {
+                            salariiPeAni[an][i] = Double.parseDouble(fields[i].getText());
+                        }
+                    } catch (NumberFormatException ex) {
+                        JOptionPane.showMessageDialog(this, "Toate salariile trebuie să fie numere!");
+                        return;
+                    }
+                } else {
+                    return;
+                }
+            }
+            taRezultat.setText("Salariile brute au fost salvate pentru toți anii.");
+        });
+
+        btnCalculeaza.addActionListener(e -> {
+            String aniText = tfAniStagiu.getText();
+            String nrInreg = tfNumarInregistrare.getText();
+
+            if (aniText.isEmpty() || nrInreg.isEmpty() || salariiPeAni == null) {
+                JOptionPane.showMessageDialog(this, "Completați toate câmpurile și introduceți salariile!");
+                return;
+            }
+
+            try {
+                int ani = Integer.parseInt(aniText);
+                double[] punctajeAnuale = new double[ani];
+                StringBuilder sb = new StringBuilder();
+
+                for (int an = 0; an < ani; an++) {
+                    double suma = 0;
+                    double salariuMediu = 6800; // valoare medie ipotetică
+                    for (int i = 0; i < 12; i++) {
+                        suma += salariiPeAni[an][i] / salariuMediu;
+                    }
+                    punctajeAnuale[an] = suma / 12.0;
+                }
+
+                double sumaPunctaje = 0;
+                for (double p : punctajeAnuale) sumaPunctaje += p;
+
+                double punctajMediu = sumaPunctaje / ani;
+                double valoarePunct = 2032;
+                double pensie = punctajMediu * valoarePunct;
+
+                sb.append("Punctaj mediu anual: ").append(String.format("%.4f", punctajMediu)).append("\n");
+                sb.append("Valoare punct pensie: ").append(valoarePunct).append(" RON\n");
+                sb.append("Valoare pensie estimată: ").append(String.format("%.2f", pensie)).append(" RON\n");
+
+                // Salvare în baza de date
+                String dataPlata = LocalDate.now().toString(); // format yyyy-MM-dd
+                boolean salvat = ManagerCereri.actualizeazaPensie(nrInreg, pensie, dataPlata);
+
+                if (salvat) {
+                    sb.append("✔️ Pensia a fost salvată cu succes în sistem.\n");
+                    sb.append("📅 Data punerii în plată: ").append(dataPlata);
+                } else {
+                    sb.append("⚠️ Eroare la salvarea pensiei în baza de date.");
+                }
+
+                taRezultat.setText(sb.toString());
+
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "Introduceți doar numere valide în câmpurile necesare!");
+            }
+        });
+    }
+}

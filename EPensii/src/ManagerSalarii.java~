@@ -1,0 +1,19 @@
+import java.sql.SQLException;
+import java.sql.Statement;
+import javax.swing.JOptionPane;
+
+public class ManagerSalarii {
+    public static boolean adaugaSalariu(int idCerere, int an, int luna, double salariuBrut) {
+        String sql = "INSERT INTO salarii (idCerere, an, luna, salariuBrut) VALUES (" +
+                idCerere + ", " + an + ", " + luna + ", " + salariuBrut + ")";
+
+        try {
+            Statement stmt = Conectare.getInstanta().getStatement();
+            stmt.executeUpdate(sql);
+        } catch (SQLException e) {
+            System.out.println("Eroare inserare salariu: " + e.getMessage());
+            JOptionPane.showMessageDialog(null, "Eroare la salvarea salariului: " + e.getMessage());
+        }
+        return false;
+    }
+}

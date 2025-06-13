@@ -1,0 +1,20 @@
+public class ManagerCalculPensie {
+    
+    public static double calculeazaPunctajAnual(double[] salariiLunare, double[] salariiMediiLunare) {
+        double totalPuncte = 0;
+        for (int i = 0; i < 12; i++) {
+            totalPuncte += salariiLunare[i] / salariiMediiLunare[i];
+        }
+        return totalPuncte / 12;
+    }
+
+    public static double calculeazaPunctajMediuAnual(double[] punctajeAnuale, int aniStagiuComplet) {
+        double suma = 0;
+        for (double p : punctajeAnuale) suma += p;
+        return suma / aniStagiuComplet;
+    }
+
+    public static double calculeazaValoarePensie(double punctajMediuAnual, double valoarePunct) {
+        return punctajMediuAnual * valoarePunct;
+    }
+}
