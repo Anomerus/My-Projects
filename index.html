@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>My Clicker Game</title>
+</head>
+<body>
+    <div class="header">
+        <h1 class="Counter">Coins <span id="CounterDisplay">0</span></h1>
+        <h1 id="CoinsPerClick" class="CPC">Coins Per click</h1>
+        <h1 id="CoinsPerSecond" Class="CPS">Coins Per Second</h1>
+
+
+        <button id="ModalUpgradeBtn"class="upgrade">Upgrades</button>
+        <div id="myModal" class="modal">
+            <div class="modal-content">
+                <span class="closeBtn">&times;</span>
+                <h2>Upgrades</h2>
+                <p>More coins per click <span class="CounterUpgrade1">0</span><button id="priceMCPC" class="price1">20</button></p>
+                <p>Auto Clicker <span class="CounterUpgrade2">0</span><button id="priceAC" class="price2">1000</button></p>
+                <p>Crit Chance <span class="CounterUpgrade3">0</span><button id="priceCC" class="price3">10000</button></p>
+                <p>Double Coins (Forever) <span class="CounterUpgradeForever">0</span> <button id="priceDCF">2500000</button></p>
+
+            </div>
+        </div>
+    </div>
+    <div class="body">
+        <button id="clickme"class="Clicker">ClickMe!</button>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
